@@ -1,0 +1,6 @@
+{
+  "name": "SentinelKey AI",
+  "description": "Privacy-first password and account security assistant combining local credential analysis, k-anonymity breach checking, deterministic risk scoring, interactive simulations, and Gemini-powered recommendations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

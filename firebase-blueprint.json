@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private SentinelKey AI user profile document storing non-sensitive account metadata and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication user ID matching the document path.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from registration or Google Sign-In.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Whether the user has dismissed or completed first-time onboarding."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "AccountMetadata": {
+      "title": "AccountMetadata",
+      "description": "Non-sensitive self-reported security settings for a single tracked account. Never stores passwords or hashes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "alias": {
+          "type": "string",
+          "description": "Generic service alias (never real emails or passwords).",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "description": "Account category.",
+          "enum": [
+            "Email",
+            "Banking",
+            "Social Media",
+            "Education",
+            "Cloud Storage",
+            "Shopping",
+            "Entertainment",
+            "Other"
+          ]
+        },
+        "criticality": {
+          "type": "string",
+          "description": "User-assigned account importance.",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "passwordStatus": {
+          "type": "string",
+          "description": "Self-reported password hygiene status.",
+          "enum": ["Unique Strong", "Unique Average", "Reused", "Breached"]
+        },
+        "breachStatus": {
+          "type": "string",
+          "description": "Optional non-sensitive status from the latest opt-in k-anonymity breach check (never stores passwords or hashes).",
+          "enum": ["Unchecked", "No match found", "Compromised", "Check unavailable"]
+        },
+        "breachCheckedAt": {
+          "type": "string",
+          "description": "Optional ISO timestamp string of the latest breach check status update.",
+          "maxLength": 40
+        },
+        "mfaEnabled": {
+          "type": "boolean",
+          "description": "Whether multi-factor authentication is enabled."
+        },
+        "mfaMethod": {
+          "type": "string",
+          "description": "Active MFA method.",
+          "enum": ["None", "SMS", "Authenticator App", "Hardware Key / Passkey"]
+        },
+        "recoveryReviewed": {
+          "type": "boolean",
+          "description": "Whether recovery methods have been reviewed."
+        },
+        "unknownDevicesReviewed": {
+          "type": "boolean",
+          "description": "Whether connected devices have been reviewed."
+        },
+        "suspiciousActivity": {
+          "type": "boolean",
+          "description": "Whether recent suspicious activity was reported."
+        },
+        "activeSessionsReviewed": {
+          "type": "boolean",
+          "description": "Whether active sessions have been reviewed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "alias",
+        "category",
+        "criticality",
+        "passwordStatus",
+        "mfaEnabled",
+        "mfaMethod",
+        "recoveryReviewed",
+        "unknownDevicesReviewed",
+        "suspiciousActivity",
+        "activeSessionsReviewed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityEvent": {
+      "title": "ActivityEvent",
+      "description": "Non-sensitive local security assessment activity log entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "description": "Short event heading.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "detail": {
+          "type": "string",
+          "description": "Generic description containing no passwords or secrets.",
+          "minLength": 0,
+          "maxLength": 220
+        },
+        "type": {
+          "type": "string",
+          "description": "Event category.",
+          "enum": ["info", "improved", "warning", "scenario"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "action", "detail", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile root document, accessible strictly by the authenticated owner."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/AccountMetadata" },
+      "description": "User-owned non-sensitive account security inventory records."
+    },
+    "/users/{userId}/activity/{eventId}": {
+      "schema": { "$ref": "#/entities/ActivityEvent" },
+      "description": "User-owned non-sensitive security assessment activity log entries."
+    }
+  }
+}
